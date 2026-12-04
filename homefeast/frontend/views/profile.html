@@ -3,21 +3,28 @@
   <div class="col-lg-6">
     <div class="card"><div class="card-body">
       <h5 class="mb-3">Account details</h5>
-      <form onsubmit="return false">
-        <div class="mb-3"><label class="form-label">Full name</label><input type="text" class="form-control" value="name"></div>
-        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" value="name@example.com"></div>
-        <div class="mb-3"><label class="form-label">Role</label><input type="text" class="form-control" value="member" disabled></div>
-        <button class="btn btn-primary">Save changes</button>
+      <div id="profileAlert" class="alert d-none"></div>
+      <form id="profileForm" novalidate>
+        <div class="mb-3"><label class="form-label" for="profName">Full name</label><input type="text" class="form-control" id="profName" name="name" maxlength="100" required>
+          <div class="invalid-feedback" data-error-for="name"></div></div>
+        <div class="mb-3"><label class="form-label" for="profEmail">Email</label><input type="email" class="form-control" id="profEmail" name="email" maxlength="150" required>
+          <div class="invalid-feedback" data-error-for="email"></div></div>
+        <div class="mb-3"><label class="form-label" for="profRole">Role</label><input type="text" class="form-control" id="profRole" disabled></div>
+        <div class="mb-3"><label class="form-label" for="profSince">Member since</label><input type="text" class="form-control" id="profSince" disabled></div>
+        <button class="btn btn-primary" type="submit">Save changes</button>
       </form>
     </div></div>
   </div>
   <div class="col-lg-6">
     <div class="card"><div class="card-body">
       <h5 class="mb-3">Change password</h5>
-      <form onsubmit="return false">
-        <div class="mb-3"><label class="form-label">Current password</label><input type="password" class="form-control"></div>
-        <div class="mb-3"><label class="form-label">New password</label><input type="password" class="form-control" minlength="8"></div>
-        <button class="btn btn-outline-primary">Update password</button>
+      <div id="passwordAlert" class="alert d-none"></div>
+      <form id="passwordForm" novalidate>
+        <div class="mb-3"><label class="form-label" for="pwCurrent">Current password</label><input type="password" class="form-control" id="pwCurrent" name="current_password" autocomplete="current-password" required>
+          <div class="invalid-feedback" data-error-for="current_password"></div></div>
+        <div class="mb-3"><label class="form-label" for="pwNew">New password</label><input type="password" class="form-control" id="pwNew" name="new_password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <div class="invalid-feedback" data-error-for="new_password"></div></div>
+        <button class="btn btn-outline-primary" type="submit">Update password</button>
       </form>
     </div></div>
   </div>

@@ -79,3 +79,13 @@ h1, h2, h3, h4, .navbar-brand { font-family: Georgia, "Times New Roman", serif; 
 .star { color: #e0a82f; }
 
 .table > :not(caption) > * > * { background-color: transparent; }
+
+/* Meal of the day photo (TheMealDB) */
+.meal-hero-img { min-height: 220px; max-height: 340px; }
+
+/* Recipe photos (image_url) lie on top of the coloured placeholder */
+.recipe-img { position: relative; overflow: hidden; }
+.recipe-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.recipe-img-short { aspect-ratio: 16 / 7; }
+.recipe-hero { aspect-ratio: 16 / 7; border-radius: .375rem; }
+.recipe-thumb { width: 3.25rem; height: 2.4rem; aspect-ratio: auto; font-size: 1.1rem; border-radius: .375rem; }

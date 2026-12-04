@@ -20,14 +20,14 @@
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a class="nav-link" href="#/dashboard">Home</a></li>
           <li class="nav-item"><a class="nav-link" href="#/explore">Explore</a></li>
-          <li class="nav-item"><a class="nav-link" href="#/pantry">What can I cook?</a></li>
+          <li class="nav-item"><a class="nav-link" href="#/pantry">My pantry</a></li>
           <li class="nav-item"><a class="nav-link" href="#/recipes">My recipes</a></li>
           <li class="nav-item"><a class="nav-link" href="#/favorites">Favorites</a></li>
-          <li class="nav-item"><a class="nav-link" href="#/admin">Admin</a></li>
+          <li class="nav-item d-none" data-role="admin"><a class="nav-link" href="#/admin"><i class="bi bi-shield-lock me-1"></i>Admin</a></li>
         </ul>
         <div class="d-flex align-items-center gap-2">
-          <a class="btn btn-sm btn-outline-light" href="#/profile"><i class="bi bi-person-circle me-1"></i>Profile</a>
-          <a class="btn btn-sm btn-light" href="#/login">Log out</a>
+          <a class="btn btn-sm btn-outline-light" href="#/profile"><i class="bi bi-person-circle me-1"></i><span id="navUserName">Profile</span></a>
+          <button id="logoutBtn" type="button" class="btn btn-sm btn-light">Log out</button>
         </div>
       </div>
     </div>
@@ -35,7 +35,114 @@
 
   <main id="app" class="container py-4"></main>
 
+  <!-- Toast messages (errors, 403, success) -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastBox"></div>
+
+  <!-- Generic form modal: fields are built by UI.formModal() -->
+  <div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form class="modal-content" id="formModalForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="formModalTitle"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="formModalError"></div>
+          <div id="formModalFields"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="formModalSubmit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Recipe details (our database) -->
+  <div class="modal fade" id="recipeViewModal" tabindex="-1" aria-labelledby="recipeViewTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="recipeViewTitle">Recipe</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="recipeViewBody"></div>
+        <div class="modal-footer" id="recipeViewFooter"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal details (TheMealDB external API) -->
+  <div class="modal fade" id="mealViewModal" tabindex="-1" aria-labelledby="mealViewTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="mealViewTitle">Meal</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="mealViewBody"></div>
+        <div class="modal-footer">
+          <span class="small text-muted me-auto">Source: TheMealDB</span>
+          <button type="button" class="btn btn-accent" id="mealImportBtn"><i class="bi bi-download me-1"></i>Save to my recipes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / edit recipe (with its ingredients) -->
+  <div class="modal fade" id="recipeFormModal" tabindex="-1" aria-labelledby="recipeFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <form class="modal-content" id="recipeForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="recipeFormTitle">Recipe</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="recipeFormError"></div>
+          <div class="mb-3"><label class="form-label" for="rfTitle">Title</label><input type="text" class="form-control" id="rfTitle" maxlength="150" required></div>
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label" for="rfCategory">Category</label><select class="form-select" id="rfCategory"></select></div>
+            <div class="col-md-6 mb-3"><label class="form-label" for="rfPrep">Prep time (min)</label><input type="number" class="form-control" id="rfPrep" min="1" max="1440"></div>
+          </div>
+          <div class="mb-3 d-none" id="rfOwnerWrap"><label class="form-label" for="rfOwner">Author</label><select class="form-select" id="rfOwner"></select></div>
+          <div class="mb-3">
+            <label class="form-label" for="rfImage">Photo link</label>
+            <div class="d-flex gap-2 align-items-start">
+              <input type="url" class="form-control" id="rfImage" maxlength="500" placeholder="https://... (link to a photo of the dish)">
+              <div class="recipe-img recipe-thumb img-a flex-shrink-0" id="rfImagePreview"><i class="bi bi-image"></i></div>
+            </div>
+            <div class="form-text">Optional. Right-click a photo on the web and choose "Copy image address".</div>
+          </div>
+          <div class="mb-3"><label class="form-label" for="rfDescription">Short description</label><input type="text" class="form-control" id="rfDescription" maxlength="5000"></div>
+          <div class="mb-3">
+            <label class="form-label">Ingredients</label>
+            <div id="rfIngredients"></div>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="rfAddIngredient"><i class="bi bi-plus-lg me-1"></i>Add ingredient</button>
+          </div>
+          <div class="mb-0"><label class="form-label" for="rfInstructions">Instructions</label><textarea class="form-control" id="rfInstructions" rows="5" required></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/services/session.js"></script>
+  <script src="js/services/api.js"></script>
+  <script src="js/services/services.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/auth.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/explore.js"></script>
+  <script src="js/pages/pantry.js"></script>
+  <script src="js/pages/recipes.js"></script>
+  <script src="js/pages/favorites.js"></script>
+  <script src="js/pages/profile.js"></script>
+  <script src="js/pages/admin.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
