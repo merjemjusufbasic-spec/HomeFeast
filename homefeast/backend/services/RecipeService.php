@@ -8,6 +8,7 @@ require_once __DIR__ . '/../dao/UserDao.php';
 class RecipeService extends BaseService
 {
     protected string $entityName = 'Recipe';
+    protected ?string $ownerField = 'user_id';   // the author may edit/delete, plus admins
     protected array $rules = [
         'title'        => ['type' => 'string', 'required' => true, 'max' => 150],
         'description'  => ['type' => 'string', 'nullable' => true, 'max' => 5000],
@@ -15,6 +16,7 @@ class RecipeService extends BaseService
         'prep_time'    => ['type' => 'int', 'nullable' => true, 'min' => 1, 'max' => 1440],   // minutes
         'category_id'  => ['type' => 'int', 'nullable' => true, 'min' => 1],
         'user_id'      => ['type' => 'int', 'required' => true, 'min' => 1],                  // author
+        'image_url'    => ['type' => 'string', 'nullable' => true, 'max' => 500],             // photo (link or assets/...)
     ];
 
     private RecipeDao $recipeDao;
@@ -74,6 +76,11 @@ class RecipeService extends BaseService
         }
         if (isset($clean['user_id']) && $this->userDao->getById($clean['user_id']) === null) {
             $errors['user_id'] = 'User does not exist.';
+        }
+        // The photo must be a web link (http/https) or one of our own images in frontend/assets/
+        if (isset($clean['image_url'])
+            && !preg_match('#^(https?://\S+|assets/[\w.-]+)$#i', $clean['image_url'])) {
+            $errors['image_url'] = 'image_url must be a link starting with http:// or https://.';
         }
         $this->fail($errors);
         return $clean;

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/RequestHelper.php';
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 require_once __DIR__ . '/../services/CategoryService.php';
 
 /**
@@ -13,9 +14,9 @@ class CategoryRoutes
 
         Flight::route('GET /categories',               [self::class, 'index']);
         Flight::route('GET /categories/@id:[0-9]+',    [self::class, 'show']);
-        Flight::route('POST /categories',              [self::class, 'store']);
-        Flight::route('PUT /categories/@id:[0-9]+',    [self::class, 'update']);
-        Flight::route('DELETE /categories/@id:[0-9]+', [self::class, 'destroy']);
+        Flight::route('POST /categories',              [self::class, 'store'])->addMiddleware(RoleMiddleware::admin());
+        Flight::route('PUT /categories/@id:[0-9]+',    [self::class, 'update'])->addMiddleware(RoleMiddleware::admin());
+        Flight::route('DELETE /categories/@id:[0-9]+', [self::class, 'destroy'])->addMiddleware(RoleMiddleware::admin());
     }
 
     /**
@@ -24,6 +25,7 @@ class CategoryRoutes
      *     tags={"Categories"},
      *     summary="List categories",
      *     @OA\Response(response=200, description="List of categories", @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Category"))),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
@@ -40,6 +42,7 @@ class CategoryRoutes
      *     @OA\Parameter(name="id", in="path", required=true, description="Record id", @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Category found", @OA\JsonContent(ref="#/components/schemas/Category")),
      *     @OA\Response(response=404, description="Category not found", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
@@ -58,6 +61,8 @@ class CategoryRoutes
      *             @OA\Property(property="description", type="string", example="Warm and comforting bowls."))),
      *     @OA\Response(response=201, description="Category created", @OA\JsonContent(ref="#/components/schemas/Category")),
      *     @OA\Response(response=400, description="Validation failed", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Admins only", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
@@ -78,6 +83,8 @@ class CategoryRoutes
      *     @OA\Response(response=200, description="Category updated", @OA\JsonContent(ref="#/components/schemas/Category")),
      *     @OA\Response(response=400, description="Validation failed", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=404, description="Category not found", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Admins only", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
@@ -94,6 +101,8 @@ class CategoryRoutes
      *     @OA\Parameter(name="id", in="path", required=true, description="Record id", @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Category deleted", @OA\JsonContent(@OA\Property(property="message", type="string", example="Category deleted."))),
      *     @OA\Response(response=404, description="Category not found", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Admins only", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */

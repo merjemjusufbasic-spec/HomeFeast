@@ -14,6 +14,11 @@ class Config
     // Seconds to wait for any external API before giving up.
     public static function EXTERNAL_API_TIMEOUT() { return (int) self::get_env('EXTERNAL_API_TIMEOUT', 5); }
 
+    // JWT authentication (Milestone 4). Use a long random string, e.g. the output of: php -r "echo bin2hex(random_bytes(32));"
+    public static function JWT_SECRET()     { return self::get_env('JWT_SECRET', 'CHANGE_ME_to_a_long_random_secret'); }
+    // How long a login token is valid, in seconds (86400 = 24 hours).
+    public static function JWT_EXPIRES_IN() { return (int) self::get_env('JWT_EXPIRES_IN', 86400); }
+
     /**
      * Environment variables (set on the server) win over the default values above.
      */

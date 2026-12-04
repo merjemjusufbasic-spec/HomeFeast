@@ -18,6 +18,19 @@ class RequestHelper
         return $data;
     }
 
+    /**
+     * The logged-in user that AuthMiddleware stored for this request
+     * (array with id, name, email, role). Only available on protected routes.
+     */
+    public static function user(): array
+    {
+        $user = Flight::get('user');
+        if ($user === null) {
+            throw new ApiException('Authentication required. Please log in.', 401);
+        }
+        return $user;
+    }
+
     /** Query-string value (?q=pasta) or null when missing/empty. */
     public static function query(string $name): ?string
     {

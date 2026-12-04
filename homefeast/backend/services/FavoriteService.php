@@ -7,6 +7,7 @@ require_once __DIR__ . '/../dao/RecipeDao.php';
 class FavoriteService extends BaseService
 {
     protected string $entityName = 'Favorite';
+    protected ?string $ownerField = 'user_id';   // favorites are private per user
     protected array $rules = [
         'user_id'   => ['type' => 'int', 'required' => true, 'min' => 1],
         'recipe_id' => ['type' => 'int', 'required' => true, 'min' => 1],
@@ -32,6 +33,22 @@ class FavoriteService extends BaseService
             $rows = array_values(array_filter($rows, fn($f) => (int) $f['user_id'] === $userId));
         }
         return $rows;
+    }
+
+    /** GET /favorites: regular users get their own favorites, admins everything (or ?user_id=). */
+    public function getAllAs(array $user, ?int $requestedUserId): array
+    {
+        return $this->getAllFiltered($this->scopeUserId($user, $requestedUserId));
+    }
+
+    public function getRecipesForUserAs(array $user, int $userId): array
+    {
+        return $this->getRecipesForUser($this->scopeUserId($user, $userId));
+    }
+
+    public function removeByUserAndRecipeAs(array $user, int $userId, int $recipeId): void
+    {
+        $this->removeByUserAndRecipe($this->scopeUserId($user, $userId), $recipeId);
     }
 
     /** A user's favorites as full recipes (for the "Favorites" page). */

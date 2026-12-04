@@ -42,6 +42,41 @@ class RecipeIngredientService extends BaseService
         return $this->create($data);
     }
 
+    /** An ingredient belongs to whoever owns its recipe. */
+    protected function ownerIdOf(array $row): ?int
+    {
+        $recipe = $this->recipeDao->getById((int) $row['recipe_id']);
+        return ($recipe !== null && $recipe['user_id'] !== null) ? (int) $recipe['user_id'] : null;
+    }
+
+    /** Only the recipe's author (or an admin) may add ingredients to it. */
+    public function createAs(array $user, array $data): array
+    {
+        $recipeId = $data['recipe_id'] ?? null;
+        if (is_int($recipeId) || (is_string($recipeId) && ctype_digit($recipeId))) {
+            $this->assertCanEditRecipe($user, (int) $recipeId);
+        }
+        return $this->create($data);   // validate() reports a missing/invalid recipe_id
+    }
+
+    public function createForRecipeAs(array $user, int $recipeId, array $data): array
+    {
+        $this->requireRecipe($recipeId);
+        $this->assertCanEditRecipe($user, $recipeId);
+        return $this->createForRecipe($recipeId, $data);
+    }
+
+    private function assertCanEditRecipe(array $user, int $recipeId): void
+    {
+        $recipe = $this->recipeDao->getById($recipeId);
+        if ($recipe === null || $this->isAdmin($user)) {
+            return;
+        }
+        if ($recipe['user_id'] === null || (int) $recipe['user_id'] !== (int) $user['id']) {
+            throw new ApiException('You can only change ingredients of your own recipes.', 403);
+        }
+    }
+
     protected function validate(array $data, bool $isUpdate, ?int $id = null): array
     {
         // An ingredient cannot be moved to another recipe.
