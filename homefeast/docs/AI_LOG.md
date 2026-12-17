@@ -49,5 +49,20 @@ Claude (Claude Code, model claude-sonnet-5-5): wrote the service layer, the Flig
 1. **What was wrong:** the AI added the new TheMealDB settings (`MEALDB_BASE_URL`, `MEALDB_API_KEY`, `EXTERNAL_API_TIMEOUT`) only to `config.example.php`. My real `config.php` is gitignored and did not have them, so every external API call failed with `Call to undefined method Config::MEALDB_BASE_URL()`. **How I noticed:** the first run of the test harness against my real config returned 500 for all `/external/...` calls and the error log showed that message. **How I fixed it:** copied the three new methods from `config.example.php` into my `config.php` and added this step to the README run instructions.
 2. 2. **What was wrong:** `/openapi.json` returned `500 Internal Server Error` because `OpenApiSpec.php` was not required before `swagger-php` reflected on `\OpenApiSpec`, and `DocsRoutes.php` called `$generator->setLogger(...)` instead of passing `NullLogger` to the `OpenApi\Generator` constructor (causing FlightPHP to turn the `"Skipping unknown \OpenApiSpec"` warning into an `ErrorException`). **How I noticed:** Swagger UI at `http://localhost:8000/docs` failed to load `/openapi.json` and `backend/logs/error.log` recorded `ErrorException: Skipping unknown \OpenApiSpec`. **How I fixed it:** Added `require_once __DIR__ . '/OpenApiSpec.php';` and passed `new \Psr\Log\NullLogger()` into `new \OpenApi\Generator($logger)` inside `DocsRoutes::spec()`.
 
+## Milestone 4 — JWT authentication, access control, logging and frontend integration
 
+### Tools used
+OpenAI Codex reviewed the code and Git history to draft this entry. The repository does not identify which AI tools were used during implementation.
 
+### Most important prompts
+These prompts are reconstructed from the changes in Milestone 4.
+
+1. Add registration and login with JWT in FlightPHP. Explain how to check a user's role and prevent users from changing someone else's pantry or favorites.
+2. Log the HTTP method, path, response status, user ID, role and response time in `info.log`. Include failed requests and keep error details in `error.log`.
+3. Connect the frontend pages to the REST API through shared JavaScript services. Send the JWT as a Bearer token and handle expired sessions and permission errors separately.
+
+### Cases where the AI was wrong or produced poor code
+The code shows how two integration issues were handled. The commit history does not establish whether AI caused either issue.
+
+1. **Problem:** A wrong password and an expired token can both return HTTP 401. Redirecting on every 401 would interrupt the login form's own error handling. **How I checked:** I compared the login request with the shared response handler in `frontend/js/services/api.js`. **Fix:** The handler skips the redirect for `/auth/login`. For other 401 responses, it clears the session and redirects to login. A 403 shows a message and keeps the user signed in.
+2. **Problem:** Existing databases lacked the new `recipes.image_url` column. Updating the SQL file for fresh installations would leave those databases unchanged. **How I checked:** I compared the recipe schema in `homefeast.sql` with `migration_m4_recipe_image.sql`. **Fix:** The migration adds the column and sets image paths for three sample recipes. It only needs to run once on an older database.
