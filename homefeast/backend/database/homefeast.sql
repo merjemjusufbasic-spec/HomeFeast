@@ -107,6 +107,7 @@ CREATE TABLE `recipes` (
   `prep_time` int(11) DEFAULT NULL COMMENT 'in minutes',
   `category_id` int(11) DEFAULT NULL,
   `user_id` int(11) DEFAULT NULL,
+  `image_url` varchar(500) DEFAULT NULL COMMENT 'web link or frontend assets/ file',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -114,10 +115,10 @@ CREATE TABLE `recipes` (
 -- Dumping data for table `recipes`
 --
 
-INSERT INTO `recipes` (`id`, `title`, `description`, `instructions`, `prep_time`, `category_id`, `user_id`, `created_at`) VALUES
-(1, 'Chicken Alfredo', 'Creamy garlic parmesan pasta with grilled chicken.', '1. Boil pasta.\n2. Cook chicken.\n3. Make sauce with cream, butter, and parmesan.\n4. Mix together.', 25, 1, 1, '2026-10-30 12:36:29'),
-(2, 'Fudgy Brownies', 'Rich chocolate brownies with a crackly top.', '1. Melt butter and chocolate.\n2. Whisk in sugar and eggs.\n3. Fold in flour.\n4. Bake at 180C for 25 mins.', 35, 2, 1, '2026-10-30 12:36:29'),
-(3, 'Spinach Lasagne', 'Cheesy vegetarian lasagne loaded with fresh spinach.', '1. Layer pasta sheets, ricotta, spinach, and marinara.\n2. Top with mozzarella.\n3. Bake for 40 mins.', 50, 3, 2, '2026-10-30 12:36:29');
+INSERT INTO `recipes` (`id`, `title`, `description`, `instructions`, `prep_time`, `category_id`, `user_id`, `image_url`, `created_at`) VALUES
+(1, 'Chicken Alfredo', 'Creamy garlic parmesan pasta with grilled chicken.', '1. Boil pasta.\n2. Cook chicken.\n3. Make sauce with cream, butter, and parmesan.\n4. Mix together.', 25, 1, 1, 'assets/chicken_alfredo.jpeg', '2026-10-30 12:36:29'),
+(2, 'Fudgy Brownies', 'Rich chocolate brownies with a crackly top.', '1. Melt butter and chocolate.\n2. Whisk in sugar and eggs.\n3. Fold in flour.\n4. Bake at 180C for 25 mins.', 35, 2, 1, 'assets/brownies.jpeg', '2026-10-30 12:36:29'),
+(3, 'Spinach Lasagne', 'Cheesy vegetarian lasagne loaded with fresh spinach.', '1. Layer pasta sheets, ricotta, spinach, and marinara.\n2. Top with mozzarella.\n3. Bake for 40 mins.', 50, 3, 2, 'assets/spinach_lasagne.jpeg', '2026-10-30 12:36:29');
 
 -- --------------------------------------------------------
 

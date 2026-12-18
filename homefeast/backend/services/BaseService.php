@@ -22,6 +22,11 @@ abstract class BaseService
      * For string/email min/max are LENGTHS, for int/number they are VALUES.
      */
     protected array $rules = [];
+    /**
+     * Column that stores who owns a row (e.g. "user_id"), or null when rows have no owner
+     * (then only admins may change them). Used by the "...As(user)" methods below.
+     */
+    protected ?string $ownerField = null;
 
     public function __construct(BaseDao $dao)
     {
@@ -65,6 +70,82 @@ abstract class BaseService
     {
         $this->getById($id);                       // 404 if it does not exist
         $this->dao->delete($id);
+    }
+
+    /* ------------------------------------------------------------------
+     * Authorization rules (Milestone 4).
+     * $user is the logged-in user that AuthMiddleware loaded from the JWT.
+     * Admins may change everything; regular users only rows they own.
+     * ------------------------------------------------------------------ */
+
+    protected function isAdmin(array $user): bool
+    {
+        return ($user['role'] ?? '') === 'admin';
+    }
+
+    /** Id of the user who owns $row, or null if this kind of row has no owner. */
+    protected function ownerIdOf(array $row): ?int
+    {
+        if ($this->ownerField === null || !isset($row[$this->ownerField])) {
+            return null;
+        }
+        return (int) $row[$this->ownerField];
+    }
+
+    /** 404 if the record does not exist, 403 if $user is neither an admin nor its owner. */
+    public function assertOwnerOrAdmin(array $user, int $id): array
+    {
+        $row = $this->getById($id);
+        if (!$this->isAdmin($user) && $this->ownerIdOf($row) !== (int) $user['id']) {
+            throw new ApiException('You can only access your own ' . strtolower($this->entityName) . 's.', 403);
+        }
+        return $row;
+    }
+
+    /** GET one record, but only if $user may see it. */
+    public function getByIdAs(array $user, int $id): array
+    {
+        return $this->assertOwnerOrAdmin($user, $id);
+    }
+
+    /** Create on behalf of $user: a regular user always becomes the owner of what they create. */
+    public function createAs(array $user, array $data): array
+    {
+        if ($this->ownerField === null) {
+            if (!$this->isAdmin($user)) {
+                throw new ApiException('Only admins can create a ' . strtolower($this->entityName) . '.', 403);
+            }
+        } elseif (!$this->isAdmin($user) || !isset($data[$this->ownerField])) {
+            $data[$this->ownerField] = (int) $user['id'];   // admins may pick another owner
+        }
+        return $this->create($data);
+    }
+
+    public function updateAs(array $user, int $id, array $data): array
+    {
+        $this->assertOwnerOrAdmin($user, $id);
+        return $this->update($id, $data);
+    }
+
+    public function deleteAs(array $user, int $id): void
+    {
+        $this->assertOwnerOrAdmin($user, $id);
+        $this->delete($id);
+    }
+
+    /**
+     * Whose rows may be listed. Regular users: only their own (asking for someone else -> 403).
+     * Admins: the requested user, or everyone when $requestedUserId is null.
+     */
+    protected function scopeUserId(array $user, ?int $requestedUserId): ?int
+    {
+        if ($this->isAdmin($user)) {
+            return $requestedUserId;
+        }
+        if ($requestedUserId !== null && $requestedUserId !== (int) $user['id']) {
+            throw new ApiException('You can only access your own data.', 403);
+        }
+        return (int) $user['id'];
     }
 
     /**

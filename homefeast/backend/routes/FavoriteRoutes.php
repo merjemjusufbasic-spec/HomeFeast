@@ -25,15 +25,17 @@ class FavoriteRoutes
      *     path="/favorites",
      *     tags={"Favorites"},
      *     summary="List favorites",
-     *     @OA\Parameter(name="user_id", in="query", required=false, description="Only the favorites of this user", @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="user_id", in="query", required=false, description="Only the favorites of this user (regular users always get their own)", @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="List of favorites", @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Favorite"))),
      *     @OA\Response(response=400, description="Validation failed", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Not your favorites (admins can access all)", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
     public static function index(): void
     {
-        Flight::json(Flight::favoriteService()->getAllFiltered(RequestHelper::intQuery('user_id')));
+        Flight::json(Flight::favoriteService()->getAllAs(RequestHelper::user(), RequestHelper::intQuery('user_id')));
     }
 
     /**
@@ -44,12 +46,14 @@ class FavoriteRoutes
      *     @OA\Parameter(name="id", in="path", required=true, description="Record id", @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Favorite found", @OA\JsonContent(ref="#/components/schemas/Favorite")),
      *     @OA\Response(response=404, description="Favorite not found", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Not your favorites (admins can access all)", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
     public static function show($id): void
     {
-        Flight::json(Flight::favoriteService()->getById((int) $id));
+        Flight::json(Flight::favoriteService()->getByIdAs(RequestHelper::user(), (int) $id));
     }
 
     /**
@@ -62,12 +66,13 @@ class FavoriteRoutes
      *             @OA\Property(property="recipe_id", type="integer", example=3))),
      *     @OA\Response(response=201, description="Favorite created", @OA\JsonContent(ref="#/components/schemas/Favorite")),
      *     @OA\Response(response=400, description="Validation failed", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
     public static function store(): void
     {
-        Flight::json(Flight::favoriteService()->create(RequestHelper::body()), 201);
+        Flight::json(Flight::favoriteService()->createAs(RequestHelper::user(), RequestHelper::body()), 201);
     }
 
     /**
@@ -81,12 +86,14 @@ class FavoriteRoutes
      *     @OA\Response(response=200, description="Favorite updated", @OA\JsonContent(ref="#/components/schemas/Favorite")),
      *     @OA\Response(response=400, description="Validation failed", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=404, description="Favorite not found", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Not your favorites (admins can access all)", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
     public static function update($id): void
     {
-        Flight::json(Flight::favoriteService()->update((int) $id, RequestHelper::body()));
+        Flight::json(Flight::favoriteService()->updateAs(RequestHelper::user(), (int) $id, RequestHelper::body()));
     }
 
     /**
@@ -97,12 +104,14 @@ class FavoriteRoutes
      *     @OA\Parameter(name="id", in="path", required=true, description="Record id", @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Favorite deleted", @OA\JsonContent(@OA\Property(property="message", type="string", example="Favorite deleted."))),
      *     @OA\Response(response=404, description="Favorite not found", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Not your favorites (admins can access all)", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
     public static function destroy($id): void
     {
-        Flight::favoriteService()->delete((int) $id);
+        Flight::favoriteService()->deleteAs(RequestHelper::user(), (int) $id);
         Flight::json(['message' => 'Favorite deleted.']);
     }
 
@@ -114,12 +123,14 @@ class FavoriteRoutes
      *     @OA\Parameter(name="id", in="path", required=true, description="User id", @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Favorite recipes, newest first", @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/FavoriteRecipe"))),
      *     @OA\Response(response=404, description="User not found", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Not your favorites (admins can access all)", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
     public static function userFavorites($id): void
     {
-        Flight::json(Flight::favoriteService()->getRecipesForUser((int) $id));
+        Flight::json(Flight::favoriteService()->getRecipesForUserAs(RequestHelper::user(), (int) $id));
     }
 
     /**
@@ -131,12 +142,14 @@ class FavoriteRoutes
      *     @OA\Parameter(name="recipeId", in="path", required=true, description="Recipe id", @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Favorite removed", @OA\JsonContent(@OA\Property(property="message", type="string", example="Favorite deleted."))),
      *     @OA\Response(response=404, description="User or favorite not found", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=401, description="Missing, invalid or expired token", @OA\JsonContent(ref="#/components/schemas/Error")),
+     *     @OA\Response(response=403, description="Not your favorites (admins can access all)", @OA\JsonContent(ref="#/components/schemas/Error")),
      *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/Error"))
      * )
      */
     public static function removeByRecipe($userId, $recipeId): void
     {
-        Flight::favoriteService()->removeByUserAndRecipe((int) $userId, (int) $recipeId);
+        Flight::favoriteService()->removeByUserAndRecipeAs(RequestHelper::user(), (int) $userId, (int) $recipeId);
         Flight::json(['message' => 'Favorite deleted.']);
     }
 }

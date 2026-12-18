@@ -6,7 +6,7 @@ class RecipeDao extends BaseDao
     public function __construct()
     {
         parent::__construct('recipes', [
-            'title', 'description', 'instructions', 'prep_time', 'category_id', 'user_id'
+            'title', 'description', 'instructions', 'prep_time', 'category_id', 'user_id', 'image_url'
         ]);
     }
 

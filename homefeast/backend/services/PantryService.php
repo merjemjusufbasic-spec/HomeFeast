@@ -6,6 +6,7 @@ require_once __DIR__ . '/../dao/UserDao.php';
 class PantryService extends BaseService
 {
     protected string $entityName = 'Pantry item';
+    protected ?string $ownerField = 'user_id';   // every user has a private pantry
     protected array $rules = [
         'user_id'         => ['type' => 'int', 'required' => true, 'min' => 1],
         'ingredient_name' => ['type' => 'string', 'required' => true, 'max' => 100],
@@ -31,6 +32,18 @@ class PantryService extends BaseService
         }
         $this->requireUser($userId);
         return array_map([$this, 'normalize'], $this->pantryDao->getByUser($userId));
+    }
+
+    /** GET /pantry: regular users get their own pantry, admins everything (or ?user_id=). */
+    public function getAllAs(array $user, ?int $requestedUserId): array
+    {
+        return $this->getAllFiltered($this->scopeUserId($user, $requestedUserId));
+    }
+
+    /** GET /pantry/matches: by default the logged-in user's own pantry. */
+    public function getRecipeMatchesAs(array $user, ?int $requestedUserId): array
+    {
+        return $this->getRecipeMatches($this->scopeUserId($user, $requestedUserId ?? (int) $user['id']));
     }
 
     public function getById(int $id): array

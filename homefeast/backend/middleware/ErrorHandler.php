@@ -1,13 +1,16 @@
 <?php
 require_once __DIR__ . '/../services/ApiException.php';
 require_once __DIR__ . '/../services/Logger.php';
+require_once __DIR__ . '/RequestLogMiddleware.php';
 
 /**
- * Turns every exception / unknown URL into a JSON response with the right status.
- *  - ApiException        -> its own status (400, 404, 503...) and message
- *  - database constraint -> 400 (e.g. duplicate or invalid foreign key)
- *  - anything else       -> 500 with a generic message; the real error goes to logs/error.log
- * The client never sees stack traces, SQL or file paths.
+ * Error handling middleware: turns every exception / unknown URL into a JSON response.
+ *  - ApiException        -> its own status (400, 401, 403, 404, 503...) and message
+ *                           401/403 are also written to logs/error.log as rejected requests
+ *  - database constraint -> 400 (e.g. duplicate or invalid foreign key), logged
+ *  - anything else       -> 500 with a generic message, logged
+ * The client never sees stack traces, SQL or file paths; those only go to logs/error.log, e.g.
+ *     [2026-12-01 14:05:13] ERROR POST /recipes 500 user=2 role=user PDOException: ... (RecipeDao.php:42)
  */
 class ErrorHandler
 {
@@ -20,18 +23,24 @@ class ErrorHandler
     public static function handleException(Throwable $e): void
     {
         if ($e instanceof ApiException) {
+            $status = $e->getStatus();
+            if ($status === 401 || $status === 403) {
+                Logger::error(RequestLogMiddleware::describe($status) . ' Rejected: ' . $e->getMessage());
+            }
             $payload = ['error' => $e->getMessage()];
             if ($e->getErrors()) {
                 $payload['details'] = $e->getErrors();
             }
-            self::send($e->getStatus(), $payload);
+            self::send($status, $payload);
             return;
         }
 
-        $where = basename($e->getFile()) . ':' . $e->getLine();
-        Logger::error(get_class($e) . ': ' . $e->getMessage() . " ($where)");
+        $isConstraint = $e instanceof PDOException && (string) $e->getCode() === '23000';
+        $status = $isConstraint ? 400 : 500;
+        $where  = basename($e->getFile()) . ':' . $e->getLine();
+        Logger::error(RequestLogMiddleware::describe($status) . ' ' . get_class($e) . ': ' . $e->getMessage() . " ($where)");
 
-        if ($e instanceof PDOException && (string) $e->getCode() === '23000') {
+        if ($isConstraint) {
             self::send(400, ['error' => 'The request conflicts with existing data (duplicate or invalid reference).']);
             return;
         }

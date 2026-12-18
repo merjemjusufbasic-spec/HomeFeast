@@ -6,21 +6,25 @@
   <div class="card shadow-sm">
     <div class="card-body p-4">
       <h4 class="mb-3">Register</h4>
-      <form data-goto="#/login">
+      <div id="registerAlert" class="alert alert-danger d-none" role="alert"></div>
+      <form id="registerForm" novalidate>
         <div class="mb-3">
           <label for="regName" class="form-label">Full name</label>
-          <input type="text" class="form-control" id="regName" required>
+          <input type="text" class="form-control" id="regName" name="name" maxlength="100" required>
+          <div class="invalid-feedback" data-error-for="name"></div>
         </div>
         <div class="mb-3">
           <label for="regEmail" class="form-label">Email</label>
-          <input type="email" class="form-control" id="regEmail" required>
+          <input type="email" class="form-control" id="regEmail" name="email" maxlength="150" autocomplete="username" required>
+          <div class="invalid-feedback" data-error-for="email"></div>
         </div>
         <div class="mb-3">
           <label for="regPassword" class="form-label">Password</label>
-          <input type="password" class="form-control" id="regPassword" minlength="8" required>
+          <input type="password" class="form-control" id="regPassword" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <div class="invalid-feedback" data-error-for="password"></div>
           <div class="form-text">At least 8 characters.</div>
         </div>
-        <button type="submit" class="btn btn-primary w-100">Create account</button>
+        <button type="submit" class="btn btn-primary w-100" id="registerBtn">Create account</button>
       </form>
       <p class="text-center small mt-3 mb-0">Already registered? <a href="#/login">Log in</a></p>
     </div>

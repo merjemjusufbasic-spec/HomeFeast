@@ -8,7 +8,17 @@
  * @OA\Info(
  *     title="HomeFeast API",
  *     version="1.0.0",
- *     description="REST API for HomeFeast: pantry tracking and recipe discovery. Milestone 3 - business logic, CRUD routes and the TheMealDB external API. Authentication (JWT) is added in Milestone 4."
+ *     description="REST API for HomeFeast: pantry tracking and recipe discovery. All endpoints except /auth/login and /auth/register need a JWT token: call POST /auth/login, copy the token and paste it into the Authorize button. Roles: admin (full CRUD on everything) and user (own pantry, favorites and recipes; read-only categories and other users' recipes; no access to /users)."
+ * )
+ *
+ * @OA\OpenApi(security={{"bearerAuth": {}}})
+ *
+ * @OA\SecurityScheme(
+ *     securityScheme="bearerAuth",
+ *     type="http",
+ *     scheme="bearer",
+ *     bearerFormat="JWT",
+ *     description="Token from POST /auth/login"
  * )
  */
 class OpenApiSpec
@@ -22,6 +32,16 @@ class OpenApiSpec
  * )
  */
 class ErrorSchema
+{
+}
+
+/**
+ * @OA\Schema(schema="LoginResponse",
+ *     @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."),
+ *     @OA\Property(property="user", ref="#/components/schemas/User")
+ * )
+ */
+class LoginResponseSchema
 {
 }
 
@@ -54,6 +74,7 @@ class CategorySchema
  * @OA\Schema(schema="Recipe",
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="title", type="string", example="Chicken Alfredo"),
+ *     @OA\Property(property="image_url", type="string", nullable=true, example="assets/chicken_alfredo.jpeg", description="Photo: web link or frontend/assets/ file"),
  *     @OA\Property(property="description", type="string", nullable=true, example="Creamy garlic parmesan pasta."),
  *     @OA\Property(property="instructions", type="string", example="1. Boil pasta. 2. Cook chicken."),
  *     @OA\Property(property="prep_time", type="integer", nullable=true, example=25, description="Minutes"),
@@ -71,6 +92,7 @@ class RecipeSchema
  * @OA\Schema(schema="RecipeDetails",
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="title", type="string", example="Chicken Alfredo"),
+ *     @OA\Property(property="image_url", type="string", nullable=true, example="assets/chicken_alfredo.jpeg", description="Photo: web link or frontend/assets/ file"),
  *     @OA\Property(property="description", type="string", nullable=true, example="Creamy garlic parmesan pasta."),
  *     @OA\Property(property="instructions", type="string", example="1. Boil pasta. 2. Cook chicken."),
  *     @OA\Property(property="prep_time", type="integer", nullable=true, example=25),
@@ -114,6 +136,7 @@ class PantryItemSchema
  * @OA\Schema(schema="RecipeMatch",
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="title", type="string", example="Chicken Alfredo"),
+ *     @OA\Property(property="image_url", type="string", nullable=true, example="assets/chicken_alfredo.jpeg", description="Photo: web link or frontend/assets/ file"),
  *     @OA\Property(property="description", type="string", nullable=true, example="Creamy garlic parmesan pasta."),
  *     @OA\Property(property="total_ingredients", type="integer", example=3),
  *     @OA\Property(property="matched_ingredients", type="integer", example=1)
@@ -141,6 +164,7 @@ class FavoriteSchema
  *     @OA\Property(property="favorited_at", type="string", example="2026-10-30 12:36:29"),
  *     @OA\Property(property="id", type="integer", example=1, description="Recipe id"),
  *     @OA\Property(property="title", type="string", example="Chicken Alfredo"),
+ *     @OA\Property(property="image_url", type="string", nullable=true, example="assets/chicken_alfredo.jpeg", description="Photo: web link or frontend/assets/ file"),
  *     @OA\Property(property="description", type="string", nullable=true, example="Creamy garlic parmesan pasta."),
  *     @OA\Property(property="instructions", type="string", example="1. Boil pasta."),
  *     @OA\Property(property="prep_time", type="integer", nullable=true, example=25),

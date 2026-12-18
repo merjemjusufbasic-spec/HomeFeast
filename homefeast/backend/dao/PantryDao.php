@@ -23,7 +23,7 @@ class PantryDao extends BaseDao
     public function getRecipeMatches(int $userId): array
     {
         return $this->query(
-            'SELECT r.id, r.title, r.description,
+            'SELECT r.id, r.title, r.description, r.image_url,
                     COUNT(ri.id) AS total_ingredients,
                     SUM(CASE WHEN p.id IS NOT NULL THEN 1 ELSE 0 END) AS matched_ingredients
              FROM recipes r
@@ -31,7 +31,7 @@ class PantryDao extends BaseDao
              LEFT JOIN pantry p
                     ON p.user_id = :uid
                    AND LOWER(p.ingredient_name) = LOWER(ri.ingredient_name)
-             GROUP BY r.id, r.title, r.description
+             GROUP BY r.id, r.title, r.description, r.image_url
              HAVING matched_ingredients > 0
              ORDER BY matched_ingredients DESC',
             ['uid' => $userId]

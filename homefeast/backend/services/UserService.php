@@ -73,6 +73,37 @@ class UserService extends BaseService
         parent::delete($id);
     }
 
+    /**
+     * Profile page: a user changes their OWN name/email.
+     * Role and password are ignored here (role only via admin, password via changePassword()).
+     */
+    public function updateProfile(int $id, array $data): array
+    {
+        $allowed = array_intersect_key($data, array_flip(['name', 'email']));
+        return parent::update($id, $allowed);
+    }
+
+    /** Profile page: change own password; the current password must be correct. */
+    public function changePassword(int $id, array $data): void
+    {
+        $current = is_string($data['current_password'] ?? null) ? $data['current_password'] : '';
+        $new     = $data['new_password'] ?? null;
+
+        $user = $this->userDao->getById($id);
+        if ($user === null) {
+            throw new ApiException('User not found.', 404);
+        }
+        if ($current === '' || !password_verify($current, $user['password'])) {
+            throw new ApiException('Validation failed.', 400, ['current_password' => 'Current password is not correct.']);
+        }
+        // re-use the normal password rules (8-72 characters) and hashing from validate()
+        try {
+            parent::update($id, ['password' => $new]);
+        } catch (ApiException $e) {
+            throw new ApiException('Validation failed.', 400, ['new_password' => 'New password must be 8 to 72 characters.']);
+        }
+    }
+
     /** Business rule: the system must always keep at least one admin. */
     private function isLastAdmin(int $id): bool
     {

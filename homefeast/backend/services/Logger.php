@@ -3,7 +3,8 @@
 /**
  * Minimal file logger. Writes backend/logs/info.log and backend/logs/error.log
  * in the format:  [2026-12-01 14:05:12] INFO message
- * (Milestone 4 will add request logging on top of this.)
+ * info.log : every request (RequestLogMiddleware), logins, registrations, external API calls
+ * error.log: exceptions, database errors, failed logins, rejected 401/403 requests, external API failures
  */
 class Logger
 {
