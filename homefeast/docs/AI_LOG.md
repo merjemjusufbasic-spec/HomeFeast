@@ -66,3 +66,30 @@ The code shows how two integration issues were handled. The commit history does 
 
 1. **Problem:** A wrong password and an expired token can both return HTTP 401. Redirecting on every 401 would interrupt the login form's own error handling. **How I checked:** I compared the login request with the shared response handler in `frontend/js/services/api.js`. **Fix:** The handler skips the redirect for `/auth/login`. For other 401 responses, it clears the session and redirects to login. A 403 shows a message and keeps the user signed in.
 2. **Problem:** Existing databases lacked the new `recipes.image_url` column. Updating the SQL file for fresh installations would leave those databases unchanged. **How I checked:** I compared the recipe schema in `homefeast.sql` with `migration_m4_recipe_image.sql`. **Fix:** The migration adds the column and sets image paths for three sample recipes. It only needs to run once on an older database.
+
+## Milestone 5 — Frontend validation and deployment
+
+### Tools used
+
+ChatGPT (Codex), GitHub Actions, Playwright, Docker and Railway.
+
+### Most important prompts
+
+The following requests are summarized from the conversation.
+
+- Check HomeFeast against the Milestone 5 rubric and implement the missing client-side and server-side validation.
+- Deploy the application with MySQL, check TheMealDB and document the live URL and grading accounts.
+
+### Work completed with AI assistance
+
+Codex checked that only frontend services send API requests. It enabled browser validation, added checks for dynamic forms and updated PHP validation for login, passwords, pantry quantities and recipe images. It also prepared the Docker setup, configured Railway with a private MySQL database, added automated tests and updated both README files.
+
+### Cases where the AI was wrong or produced poor code
+
+1. The initial review counted HTML validation attributes without checking that seven forms used `novalidate`. Codex removed that attribute and added browser tests for valid and invalid submissions.
+2. The first API test sent a request before the container was ready. The connection reset, so Codex changed the readiness check to retry startup errors.
+3. The first live test expected an edit button in every pantry. The demo admin starts with an empty pantry. The corrected test checks the API response and accepts either an item or the empty-state message.
+
+### Verification
+
+The [GitHub Actions run](https://github.com/merjemjusufbasic-spec/HomeFeast/actions/runs/52165561110) passed all three jobs on 27 December 2026. The live browser test signed in with both roles, reloaded the pantry and checked that a chicken search displayed TheMealDB results.
