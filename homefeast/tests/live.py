@@ -15,10 +15,15 @@ with sync_playwright() as playwright:
         page.fill('#loginPassword', password)
         page.click('#loginBtn')
         page.wait_for_url('**/#/dashboard')
-        page.click('a[href="#/pantry"]')
-        page.locator('#pantryRows [data-edit]').first.wait_for()
-        page.reload(wait_until='domcontentloaded')
-        page.locator('#pantryRows [data-edit]').first.wait_for()
+        # The demo admin can legitimately have an empty pantry.
+        for reload_page in [False, True]:
+            with page.expect_response(lambda r: r.url.startswith(URL + 'backend/pantry?')) as request:
+                if reload_page:
+                    page.reload(wait_until='domcontentloaded')
+                else:
+                    page.click('a[href="#/pantry"]')
+            assert request.value.status == 200
+            page.locator('#pantryRows [data-edit], #pantryRows td.text-muted').first.wait_for()
         page.click('a[href="#/explore"]')
         page.wait_for_selector('#categoryPills [data-cat]')
         page.fill('#exploreQuery', 'chicken')
