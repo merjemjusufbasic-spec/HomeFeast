@@ -28,3 +28,10 @@ jobs:
           python homefeast/tests/api.py http://localhost:8080 --external
       - if: failure()
         run: docker logs app
+  live:
+    runs-on: ubuntu-latest
+    needs: [api, forms]
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install playwright
+      - run: python homefeast/tests/live.py
