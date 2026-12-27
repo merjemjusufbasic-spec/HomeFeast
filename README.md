@@ -1,18 +1,16 @@
 # HomeFeast
-Homefeast is a Single-Page Application (SPA) designed to help users manage their kitchen inventory and discover new recipes. It tracks available ingredients and suggests meals to cook based on what you already have.
 
-**Features**
-* **Pantry Management:** Track your ingredients and expiration dates.
-* **Recipe Exploration:** Browse recipes by category or search using TheMealDB.
-* **Favorites & Reviews:** Save your top meals and leave ratings.
-* **Meal of the Day:** Discover a new featured recipe daily.
+HomeFeast is a single-page application for tracking pantry ingredients, saving recipes and discovering meals with TheMealDB.
 
-**Project Structure**
-* `frontend/`: Contains the SPA logic (`app.js`), images (`assets/`), and HTML templates (`views/`).
-* `backend/`: Reserved for future server-side and database implementation.
-* `docs/`: Administrative documentation, including the AI Log (`AI_LOG.md`) and database schema (`ERD.md`).
+## Milestone 5
 
-**Technologies Used**
-* Frontend: HTML5, JavaScript (Vanilla), CSS3
-* UI Framework: Bootstrap 5
-* External API: TheMealDB
+**Deployment status** Awaiting a verified public URL.
+
+These accounts are for an isolated demo database with sample data only. Anyone using the admin login can edit or delete demo records. Do not enter personal data.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@homefeast.com | `Admin123!` |
+| User | john@example.com | `User123!` |
+
+See the [setup and API documentation](homefeast/README.md) and [deployment instructions](homefeast/deploy/README.md).

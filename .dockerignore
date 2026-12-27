@@ -1,0 +1,14 @@
+**
+!homefeast/
+!homefeast/frontend/
+!homefeast/frontend/**
+!homefeast/backend/
+!homefeast/backend/**
+!homefeast/deploy/
+!homefeast/deploy/apache.conf
+homefeast/backend/config/config.php
+homefeast/backend/vendor/
+homefeast/backend/logs/
+homefeast/backend/dao/test_dao.php
+**/.env*
+**/.git*

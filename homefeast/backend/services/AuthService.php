@@ -47,6 +47,10 @@ class AuthService
             throw new ApiException('Email and password are required.', 400);
         }
 
+        if (strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new ApiException('Enter a valid email address.', 400);
+        }
+
         $user = $this->userDao->getByEmail($email);
         if ($user === null || !password_verify($password, $user['password'])) {
             // Same message in both cases, so nobody can find out which emails are registered.

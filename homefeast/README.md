@@ -1,25 +1,26 @@
 # HomeFeast
-Homefeast is a Single-Page Application (SPA) designed to help users manage their kitchen inventory and discover new recipes. It tracks available ingredients and suggests meals to cook based on what you already have.
 
-**Features**
-* **Pantry Management:** Track your ingredients and expiration dates.
-* **Recipe Exploration:** Browse recipes by category or search using TheMealDB.
-* **Favorites & Reviews:** Save your top meals and leave ratings.
-* **Meal of the Day:** Discover a new featured recipe daily.
+HomeFeast is a single-page application for tracking pantry ingredients, saving recipes and discovering meals with TheMealDB.
 
-**Project Structure**
-* `frontend/`: Contains the SPA logic (`app.js`), images (`assets/`), and HTML templates (`views/`).
-* `backend/`: Reserved for future server-side and database implementation.
-* `docs/`: Administrative documentation, including the AI Log (`AI_LOG.md`) and database schema (`ERD.md`).
+## Milestone 5
 
-**Technologies Used**
-* Frontend: HTML5, JavaScript (Vanilla), CSS3
-* UI Framework: Bootstrap 5
-* External API: TheMealDB
+**Deployment status** Awaiting a verified public URL.
 
-**Status: Milestone 3** – services, REST routes, OpenAPI/Swagger and the external API. Authentication, middleware/logging and the connected frontend come in Milestone 4.
+These accounts are for an isolated demo database with sample data only. Anyone using the admin login can edit or delete demo records. Do not enter personal data.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@homefeast.com | `Admin123!` |
+| User | john@example.com | `User123!` |
+
+## Frontend and validation
+
+The router fetches local HTML templates. Page controllers call `js/services/services.js`, and `js/services/api.js` sends authenticated requests. HTML constraints and `js/validation.js` validate forms before submission. The PHP services validate requests independently. Pantry quantities accept 0 to 99999999 with up to two decimal places. New passwords require at least eight characters and at most 72 UTF-8 bytes.
+
+See [deployment and smoke testing](deploy/README.md).
 
 ## Features
+
 - **Pantry management:** track ingredients and quantities.
 - **Recipe exploration:** browse recipes by category; search TheMealDB.
 - **Favorites:** save your top meals.
@@ -27,14 +28,6 @@ Homefeast is a Single-Page Application (SPA) designed to help users manage their
 
 ## Entities and relationships
 `users`, `categories`, `recipes`, `recipe_ingredients`, `pantry`, `favorites`. See [docs/ERD.md](docs/ERD.md).
-
-## Roles and test accounts
-| Role | Can do | Email | Password |
-|---|---|---|---|
-| admin | Full CRUD on all entities | admin@homefeast.com | `Admin123!` |
-| user | Manage own pantry/favorites, create recipes, view everything else | john@example.com | `User123!` |
-
-(Jane Smith, jane@example.com, is a second user account with the same password as John.)
 
 ## External API
 **TheMealDB** (https://www.themealdb.com): used to search recipes and show a "Meal of the day".
@@ -50,10 +43,10 @@ PHP + FlightPHP (REST), PDO, MySQL/MariaDB, JWT; HTML, CSS, JavaScript, Bootstra
    `mysql -u root -p < backend/database/homefeast.sql`.
 2. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your DB credentials (it also contains the TheMealDB settings; the default key `1` is TheMealDB's free test key).
 3. Install the PHP dependencies (FlightPHP, swagger-php): `cd backend && composer install`
-4. Start the API: `cd backend && php -S localhost:8000 index.php` (or put the project in XAMPP's `htdocs`; `backend/.htaccess` handles the routing).
+4. To test only the API: `cd backend && php -S localhost:8000 index.php` (or put the project in XAMPP's `htdocs`; `backend/.htaccess` handles the routing).
 5. Open the Swagger docs at http://localhost:8000/docs and try the endpoints.
 6. Optional DAO smoke test: `cd backend/dao && php test_dao.php`
-7. Frontend: serve the `frontend/` folder with any web server (e.g. `cd frontend && php -S localhost:8000`), because views are loaded with `fetch`.
+7. To run the full app, serve the project in XAMPP with Apache rewrite enabled and open the `frontend/` directory with its trailing slash. The browser resolves `../backend` automatically.
 
 ## DAO layer (Milestone 2)
 `backend/dao/BaseDao.php` provides shared `getAll`, `getById`, `insert`, `update`, `delete` using PDO prepared statements. Each entity has its own DAO extending it: `UserDao`, `CategoryDao`, `RecipeDao`, `RecipeIngredientDao`, `PantryDao`, `FavoriteDao`.
@@ -78,7 +71,7 @@ Main business rules: unique user emails and category names; passwords are hashed
 
 ## Documentation
 - Swagger / OpenAPI: http://localhost:8000/docs when running locally (raw spec at `/openapi.json`). The spec is generated from the `@OA` annotations above each route handler in `backend/routes/`.
-- Deployed application: _added in Milestone 5_
+
 
 ## Project structure
 See [AGENTS.md](AGENTS.md). AI usage is documented in [docs/AI_LOG.md](docs/AI_LOG.md).

@@ -75,7 +75,7 @@ Pages.pantry = function () {
       title: 'Edit pantry item',
       fields: [
         { name: 'ingredient_name', label: 'Ingredient', value: item.ingredient_name, required: true },
-        { name: 'quantity', label: 'Quantity', type: 'number', step: 'any', value: item.quantity },
+        { name: 'quantity', label: 'Quantity', type: 'number', step: '0.01', value: item.quantity },
         { name: 'unit', label: 'Unit', value: item.unit || '' },
       ],
       onSubmit: async v => {

@@ -117,7 +117,13 @@ const UI = {
 
     document.getElementById('formModalFields').innerHTML = fields.map(f => {
       const id = 'fm_' + f.name;
-      const req = f.required ? 'required' : '';
+      const limits = {
+        name: 'maxlength="100"', email: 'maxlength="150"',
+        password: 'minlength="8" maxlength="72"', description: 'maxlength="2000"',
+        ingredient_name: 'maxlength="100"', unit: 'maxlength="50"',
+        quantity: 'min="0" max="99999999" required',
+      };
+      const req = (f.required ? 'required ' : '') + (limits[f.name] || '');
       let input;
       if (f.type === 'select') {
         input = `<select class="form-select" id="${id}" name="${f.name}" ${req}>` +
@@ -267,11 +273,12 @@ const UI = {
     document.getElementById('rfTitle').value = recipe ? recipe.title : '';
     document.getElementById('rfPrep').value = recipe && recipe.prep_time ? recipe.prep_time : '';
     document.getElementById('rfDescription').value = recipe && recipe.description ? recipe.description : '';
+    form.querySelectorAll('input, textarea, select').forEach(el => el.setCustomValidity(''));
     const imageInput = document.getElementById('rfImage');
     const preview = document.getElementById('rfImagePreview');
     const showPreview = () => {
       preview.innerHTML = '<i class="bi bi-image"></i>' +
-        (imageInput.value.trim() ? `<img src="${this.esc(imageInput.value.trim())}" alt="" class="recipe-photo">` : '');
+        (imageInput.value.trim() && validRecipeImage(imageInput.value.trim()) ? `<img src="${this.esc(imageInput.value.trim())}" alt="" class="recipe-photo">` : '');
     };
     imageInput.value = recipe && recipe.image_url ? recipe.image_url : '';
     imageInput.oninput = showPreview;

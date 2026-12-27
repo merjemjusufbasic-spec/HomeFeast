@@ -71,6 +71,9 @@ class PantryService extends BaseService
         $clean  = parent::validate($data, $isUpdate, $id);
         $errors = [];
 
+        if (isset($clean['quantity']) && round($clean['quantity'], 2) !== $clean['quantity']) {
+            $errors['quantity'] = 'Use at most two decimal places.';
+        }
         if (isset($clean['user_id']) && $this->userDao->getById($clean['user_id']) === null) {
             $errors['user_id'] = 'User does not exist.';
         }

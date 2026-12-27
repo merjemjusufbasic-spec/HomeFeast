@@ -2,7 +2,9 @@
 RewriteEngine On
 
 # Never serve internal folders (logs, config, source) over HTTP
-RewriteRule ^(logs|config|vendor|dao|services|database)/ - [F,L]
+RewriteRule ^(logs|config|vendor|dao|services|database|routes|middleware)/ - [F,L]
+
+RewriteRule ^composer\.(json|lock)$ - [F,L]
 
 # Keep the Authorization header (JWT, Milestone 4)
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
