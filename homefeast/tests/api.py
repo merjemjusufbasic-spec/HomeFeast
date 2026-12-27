@@ -21,6 +21,9 @@ def call(path, status, data=None, token=None):
         if status == 200:
             return json.load(response)
 
+with urlopen(base.removesuffix('/backend') + '/js/validation.js', timeout=10) as response:
+    assert b'fieldError' in response.read()
+
 call('/database/homefeast.sql', 403)
 call('/pantry', 401)
 call('/auth/login', 400, dict(email='bad', password='wrong'))
@@ -30,6 +33,8 @@ for role, email, password in [('admin', 'admin@homefeast.com', 'Admin123!'),
     assert login['user']['role'] == role
     token = login['token']
     call('/pantry', 200, token=token)
+call('/recipes', 400, dict(title='Demo', instructions='Mix', prep_time=1441), token)
+call('/recipes', 400, dict(title='Demo', instructions='Mix', image_url='https://'), token)
 call('/categories', 403, dict(name='Unauthorized'), token)
 for quantity in [-1, 0.001, 100000000]:
     call('/pantry', 400, dict(ingredient_name='Invalid test', quantity=quantity), token)

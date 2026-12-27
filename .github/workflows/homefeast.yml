@@ -9,14 +9,14 @@ jobs:
   forms:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: pip install playwright
       - run: python tests/forms.py
         working-directory: homefeast
   api:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: |
           docker network create demo
           docker run -d --network demo --name db -e MYSQL_RANDOM_ROOT_PASSWORD=yes -e MYSQL_DATABASE=demo -e MYSQL_USER=demo -e MYSQL_PASSWORD=temporary mysql:8.4
@@ -24,7 +24,7 @@ jobs:
           docker run -d --network demo --name app -p 127.0.0.1:8080:80 \
             -e DB_HOST=db -e DB_PORT=3306 -e DB_NAME=demo -e DB_USER=demo \
             -e DB_PASSWORD=temporary -e INIT_DEMO=1 -e JWT_SECRET="$(openssl rand -hex 32)" homefeast
-          curl -fsS --retry 25 --retry-delay 3 --retry-connrefused http://localhost:8080/ >/dev/null
-          python homefeast/tests/api.py http://localhost:8080
+          curl -fsS --retry 25 --retry-delay 3 --retry-all-errors http://localhost:8080/ >/dev/null
+          python homefeast/tests/api.py http://localhost:8080 --external
       - if: failure()
         run: docker logs app
