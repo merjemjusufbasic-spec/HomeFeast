@@ -110,7 +110,7 @@ Pages.admin = function () {
   function pantryForm(p) {
     const fields = [
       { name: 'ingredient_name', label: 'Ingredient', value: p ? p.ingredient_name : '', required: true },
-      { name: 'quantity', label: 'Quantity', type: 'number', step: 'any', value: p ? p.quantity : 1 },
+      { name: 'quantity', label: 'Quantity', type: 'number', step: '0.01', value: p ? p.quantity : 1 },
       { name: 'unit', label: 'Unit', value: p ? p.unit || '' : '' },
     ];
     if (!p) fields.unshift({ name: 'user_id', label: 'User', type: 'select', options: userOptions(), required: true });

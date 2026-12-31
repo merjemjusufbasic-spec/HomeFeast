@@ -4,7 +4,7 @@
     <div class="card"><div class="card-body">
       <h5 class="mb-3">Account details</h5>
       <div id="profileAlert" class="alert d-none"></div>
-      <form id="profileForm" novalidate>
+      <form id="profileForm">
         <div class="mb-3"><label class="form-label" for="profName">Full name</label><input type="text" class="form-control" id="profName" name="name" maxlength="100" required>
           <div class="invalid-feedback" data-error-for="name"></div></div>
         <div class="mb-3"><label class="form-label" for="profEmail">Email</label><input type="email" class="form-control" id="profEmail" name="email" maxlength="150" required>
@@ -19,7 +19,7 @@
     <div class="card"><div class="card-body">
       <h5 class="mb-3">Change password</h5>
       <div id="passwordAlert" class="alert d-none"></div>
-      <form id="passwordForm" novalidate>
+      <form id="passwordForm">
         <div class="mb-3"><label class="form-label" for="pwCurrent">Current password</label><input type="password" class="form-control" id="pwCurrent" name="current_password" autocomplete="current-password" required>
           <div class="invalid-feedback" data-error-for="current_password"></div></div>
         <div class="mb-3"><label class="form-label" for="pwNew">New password</label><input type="password" class="form-control" id="pwNew" name="new_password" minlength="8" maxlength="72" autocomplete="new-password" required>

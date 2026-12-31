@@ -78,9 +78,13 @@ class RecipeService extends BaseService
             $errors['user_id'] = 'User does not exist.';
         }
         // The photo must be a web link (http/https) or one of our own images in frontend/assets/
-        if (isset($clean['image_url'])
-            && !preg_match('#^(https?://\S+|assets/[\w.-]+)$#i', $clean['image_url'])) {
-            $errors['image_url'] = 'image_url must be a link starting with http:// or https://.';
+        if (isset($clean['image_url'])) {
+            $image = $clean['image_url'];
+            $local = preg_match('#^assets/[\w.-]+$#i', $image);
+            $web = preg_match('#^https?://#i', $image) && filter_var($image, FILTER_VALIDATE_URL);
+            if (!$local && !$web) {
+                $errors['image_url'] = 'Use a valid HTTP(S) image URL or an assets/ file.';
+            }
         }
         $this->fail($errors);
         return $clean;

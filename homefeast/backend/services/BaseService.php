@@ -208,7 +208,14 @@ abstract class BaseService
                 if (!is_string($value)) {
                     return ["$field must be text.", null];
                 }
-                $value = trim($value);
+                if ($field === 'password') {
+                    // bcrypt has a 72-byte limit. Preserve intentionally entered spaces.
+                    if (strlen($value) > 72 || str_contains($value, "\0")) {
+                        return ['Password must be at most 72 bytes and contain no null bytes.', null];
+                    }
+                } else {
+                    $value = trim($value);
+                }
                 $len = mb_strlen($value);
                 if ($type === 'email') {
                     if (!filter_var($value, FILTER_VALIDATE_EMAIL)) {

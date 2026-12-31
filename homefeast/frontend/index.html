@@ -41,7 +41,7 @@
   <!-- Generic form modal: fields are built by UI.formModal() -->
   <div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
-      <form class="modal-content" id="formModalForm" novalidate>
+      <form class="modal-content" id="formModalForm">
         <div class="modal-header">
           <h5 class="modal-title" id="formModalTitle"></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -92,7 +92,7 @@
   <!-- Create / edit recipe (with its ingredients) -->
   <div class="modal fade" id="recipeFormModal" tabindex="-1" aria-labelledby="recipeFormTitle" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <form class="modal-content" id="recipeForm" novalidate>
+      <form class="modal-content" id="recipeForm">
         <div class="modal-header">
           <h5 class="modal-title" id="recipeFormTitle">Recipe</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -108,7 +108,7 @@
           <div class="mb-3">
             <label class="form-label" for="rfImage">Photo link</label>
             <div class="d-flex gap-2 align-items-start">
-              <input type="url" class="form-control" id="rfImage" maxlength="500" placeholder="https://... (link to a photo of the dish)">
+              <input type="text" inputmode="url" class="form-control" id="rfImage" maxlength="500" placeholder="https://... (link to a photo of the dish)">
               <div class="recipe-img recipe-thumb img-a flex-shrink-0" id="rfImagePreview"><i class="bi bi-image"></i></div>
             </div>
             <div class="form-text">Optional. Right-click a photo on the web and choose "Copy image address".</div>
@@ -119,7 +119,7 @@
             <div id="rfIngredients"></div>
             <button type="button" class="btn btn-sm btn-outline-primary" id="rfAddIngredient"><i class="bi bi-plus-lg me-1"></i>Add ingredient</button>
           </div>
-          <div class="mb-0"><label class="form-label" for="rfInstructions">Instructions</label><textarea class="form-control" id="rfInstructions" rows="5" required></textarea></div>
+          <div class="mb-0"><label class="form-label" for="rfInstructions">Instructions</label><textarea class="form-control" id="rfInstructions" maxlength="20000" rows="5" required></textarea></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
@@ -134,6 +134,7 @@
   <script src="js/services/session.js"></script>
   <script src="js/services/api.js"></script>
   <script src="js/services/services.js"></script>
+  <script src="js/validation.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/pages/auth.js"></script>
   <script src="js/pages/dashboard.js"></script>
